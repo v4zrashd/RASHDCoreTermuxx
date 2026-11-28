@@ -7,7 +7,15 @@ Built by **V4Z RASHD** — Telegram: [@rashdteem](https://t.me/rashdteem)
 ## Install (Termux)
 
 ```bash
-git clone <this-repo> && cd <this-repo>
+curl -fsSL https://raw.githubusercontent.com/v4zrashd/RASHDCoreTermuxx/main/install.sh | bash
+v4zcore
+```
+
+Or install from a clone:
+
+```bash
+git clone https://github.com/v4zrashd/RASHDCoreTermuxx.git
+cd RASHDCoreTermuxx
 bash install.sh
 v4zcore
 ```
@@ -51,7 +59,7 @@ v4zcore install lang --python --dry-run
 | `dev` | git, curl, wget, jq, fzf, bat, lsd |
 | `editor` | neovim |
 | `db` | sqlite, postgresql, mariadb |
-| `ai` | opencode, cline (installed globally via npm; needs Node.js first) |
+| `ai` | opencode, cline, claude, codex, gemini, qwen, crush, kilocode (installed globally via npm; needs Node.js first) |
 | `shell` | zsh, plus a note on optional ZSH plugin packages |
 
 ## Notes
@@ -59,6 +67,7 @@ v4zcore install lang --python --dry-run
 - Termux only: packages come from the Termux `pkg` repositories and global `npm`.
 - `env` values are written only to your own rc file and are never printed back.
 - The AI module needs Node.js: run `v4zcore install lang --nodejs` first.
+- Installing OpenCode asks for a Gonka API key and writes the free Gonka provider config to `~/.config/opencode/opencode.json` (press Enter to skip; the key is never printed).
 - Installing a database package does not start any server; for PostgreSQL use the `v4zcore pg` helper, other databases are run the usual Termux way.
 - Brain notes are plain markdown files in `~/.v4zcore/brain/` — yours to edit, copy or delete any time.
 

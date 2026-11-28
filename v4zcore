@@ -8,7 +8,7 @@
 #  AI assistants, shell). Original tool; Bash + pkg/npm only.
 # ============================================================
 
-VERSION="1.1"
+VERSION="1.2"
 DRY_RUN=0
 
 GREEN="\033[92m"; CYAN="\033[96m"; YELLOW="\033[93m"
@@ -48,7 +48,7 @@ module_tools() {
     dev)    echo "git curl wget jq fzf bat lsd" ;;
     editor) echo "neovim" ;;
     db)     echo "sqlite postgresql mariadb" ;;
-    ai)     echo "opencode cline" ;;
+    ai)     echo "opencode cline claude codex gemini qwen crush kilocode" ;;
     shell)  echo "zsh" ;;
     *)      echo "" ;;
   esac
@@ -60,7 +60,7 @@ module_desc() {
     dev)    echo "Everyday developer tools: git, curl, wget, jq, fzf, bat, lsd" ;;
     editor) echo "Code editor: Neovim" ;;
     db)     echo "Databases: SQLite, PostgreSQL, MariaDB" ;;
-    ai)     echo "AI coding assistants (via npm): OpenCode, Cline" ;;
+    ai)     echo "AI coding assistants (via npm): OpenCode, Cline, Claude Code, Codex, Gemini CLI, Qwen Code, Crush, Kilo Code" ;;
     shell)  echo "Z shell with plugin guidance" ;;
     *)      echo "" ;;
   esac
@@ -69,7 +69,7 @@ module_desc() {
 # How a tool gets installed: "pkg" (Termux repo) or "npm" (global npm package)
 tool_method() {
   case "$1" in
-    opencode|cline) echo "npm" ;;
+    opencode|cline|claude|codex|gemini|qwen|crush|kilocode) echo "npm" ;;
     *)              echo "pkg" ;;
   esac
 }
@@ -95,6 +95,12 @@ tool_pkg() {
     mariadb)    echo "mariadb" ;;
     opencode)   echo "opencode-ai" ;;
     cline)      echo "cline" ;;
+    claude)     echo "@anthropic-ai/claude-code" ;;
+    codex)      echo "@openai/codex" ;;
+    gemini)     echo "@google/gemini-cli" ;;
+    qwen)       echo "@qwen-code/qwen-code" ;;
+    crush)      echo "@charmland/crush" ;;
+    kilocode)   echo "@kilocode/cli" ;;
     zsh)        echo "zsh" ;;
     *)          echo "" ;;
   esac
@@ -121,6 +127,12 @@ tool_bin() {
     mariadb)    echo "mariadb" ;;
     opencode)   echo "opencode" ;;
     cline)      echo "cline" ;;
+    claude)     echo "claude" ;;
+    codex)      echo "codex" ;;
+    gemini)     echo "gemini" ;;
+    qwen)       echo "qwen" ;;
+    crush)      echo "crush" ;;
+    kilocode)   echo "kilo" ;;
     zsh)        echo "zsh" ;;
     *)          echo "" ;;
   esac
@@ -140,6 +152,46 @@ valid_module() {
 # install / uninstall
 # ---------------------------------------------------------------------------
 
+# After OpenCode is installed, offer the free Gonka provider config.
+# Writes ~/.config/opencode/opencode.json; the API key is never printed.
+setup_opencode_gonka() {
+  if [ "$DRY_RUN" -eq 1 ]; then
+    say "  (dry-run: would offer the Gonka provider setup for OpenCode)"
+    return 0
+  fi
+  local cfg_dir="$HOME/.config/opencode" key
+  if [ -f "$cfg_dir/opencode.json" ]; then
+    say "  OpenCode config already exists, kept as-is: $cfg_dir/opencode.json"
+    return 0
+  fi
+  say "  OpenCode can use the free Gonka provider. Paste your Gonka API key (Enter to skip):"
+  read -r key </dev/tty || key=""
+  [ -z "$key" ] && key="PASTE_YOUR_GONKA_KEY_HERE"
+  mkdir -p "$cfg_dir"
+  cat > "$cfg_dir/opencode.json" <<EOF
+{
+  "\$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "gonka": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Gonka",
+      "options": {
+        "baseURL": "https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka",
+        "apiKey": "$key"
+      },
+      "models": {
+        "deepseek-ai/DeepSeek-V4-Flash-0731": {},
+        "zai-org/GLM-5.3-Flash": {},
+        "MiniMaxAI/MiniMax-M2.7": {}
+      }
+    }
+  },
+  "model": "gonka/deepseek-ai/DeepSeek-V4-Flash-0731"
+}
+EOF
+  say "  Gonka provider saved to $cfg_dir/opencode.json"
+}
+
 do_install_tool() {
   local tool="$1" method pkg
   method="$(tool_method "$tool")"
@@ -153,7 +205,9 @@ do_install_tool() {
       err "  $tool needs npm. Install Node.js first:  v4zcore install lang --nodejs"
       return 1
     fi
-    run npm install -g "$pkg"
+    if run npm install -g "$pkg"; then
+      [ "$tool" = "opencode" ] && setup_opencode_gonka
+    fi
   else
     run pkg install -y "$pkg"
   fi
@@ -322,7 +376,7 @@ cmd_update() {
   run pkg upgrade -y
   if command -v npm >/dev/null 2>&1; then
     local t
-    for t in opencode cline; do
+    for t in $(module_tools ai); do
       if tool_installed "$t"; then
         info "Updating npm tool: $t"
         run npm update -g "$(tool_pkg "$t")"
