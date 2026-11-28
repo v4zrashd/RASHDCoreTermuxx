@@ -55,22 +55,72 @@ _npm_update_impl() {
   return 1
 }
 
-# _npm_install_tool <display name> <npm package> <binary>
-_npm_install_tool() {
-  local name="$1" pkg="$2" bin="$3"
-  if command -v "$bin" &>/dev/null && [ "$DRY_RUN" -eq 0 ]; then
-    log_info "$name is already installed, skipped"
+# _verify_tool_runs <binary> — the binary must exist AND actually run
+# (--version must exit 0). A shim that exists but crashes counts as
+# "not installed", so a broken install is never reported as success.
+_verify_tool_runs() {
+  local bin="$1"
+  command -v "$bin" &>/dev/null || return 1
+  if command -v timeout &>/dev/null; then
+    case "$bin" in
+      go) timeout 20 "$bin" version >/dev/null 2>&1 ;;
+      *)  timeout 20 "$bin" --version >/dev/null 2>&1 ;;
+    esac
+  else
+    case "$bin" in
+      go) "$bin" version >/dev/null 2>&1 ;;
+      *)  "$bin" --version >/dev/null 2>&1 ;;
+    esac
+  fi
+}
+
+_npm_install_nodejs_impl() {
+  mkdir -p "$(dirname "$LOG_FILE")"
+  if pkg install -y nodejs-lts &>>"$LOG_FILE"; then
     return 0
   fi
-  if ! command -v npm >/dev/null 2>&1 && [ "$DRY_RUN" -eq 0 ]; then
-    log_error "$name needs npm. Install Node.js first:  v4zcore install lang --nodejs"
-    return 1
-  fi
+  echo "pkg install failed for nodejs-lts — last lines of $LOG_FILE:"
+  tail -n 5 "$LOG_FILE"
+  return 1
+}
+
+# _npm_install_tool <display name> <npm package> <binary>
+# Installs Node.js automatically when npm is missing, then installs the
+# tool and verifies it actually runs. A broken previous install is
+# detected and reinstalled instead of being reported as "already installed".
+_npm_install_tool() {
+  local name="$1" pkg="$2" bin="$3"
   if [ "$DRY_RUN" -eq 1 ]; then
+    if ! command -v npm &>/dev/null; then
+      run pkg install -y nodejs-lts
+    fi
     run npm install -g "$pkg"
     return 0
   fi
-  loading "Installing $name" _npm_install_impl "$pkg"
+  if _verify_tool_runs "$bin"; then
+    log_info "$name is already installed, skipped"
+    return 0
+  fi
+  if command -v "$bin" &>/dev/null; then
+    log_warn "$name is present but does not run — reinstalling"
+  fi
+  if ! command -v npm &>/dev/null; then
+    log_info "Node.js is missing — installing it first (needed by $name)..."
+    loading "Installing Node.js" _npm_install_nodejs_impl || {
+      log_error "Node.js install failed"
+      return 1
+    }
+    command -v npm &>/dev/null || {
+      log_error "npm is still missing after the Node.js install"
+      return 1
+    }
+  fi
+  loading "Installing $name" _npm_install_impl "$pkg" || return 1
+  if _verify_tool_runs "$bin"; then
+    return 0
+  fi
+  log_error "$name installed but does not run ($bin --version failed). Details: $LOG_FILE"
+  return 1
 }
 
 _npm_uninstall_tool() {

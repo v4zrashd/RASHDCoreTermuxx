@@ -30,7 +30,7 @@ install_ai() {
     "Qwen Code" \
     "Crush" \
     "Kilo Code CLI" \
-    "Cline" \
+    "Cline (proot Ubuntu)" \
     "All 8 tools"
 
   local install_rc=0

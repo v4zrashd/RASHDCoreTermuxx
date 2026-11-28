@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Framework version and paths. Sourced once at startup (via import).
 
-CORE_VERSION="2.0.0"
+CORE_VERSION="2.0.1"
 
 # -------------------------
 # User directories (XDG)

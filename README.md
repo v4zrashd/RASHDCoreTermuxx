@@ -88,11 +88,14 @@ v4zcore install ai --claude --dry-run
 
 Installing OpenCode asks for a Gonka API key and writes the free Gonka provider config to `~/.config/opencode/opencode.json` (press Enter to skip; the key is never printed).
 
+Cline has no Android build (`@cline/cli-android-arm64` does not exist on npm), so v4zcore installs it inside a proot Ubuntu (linux-arm64, where the platform package exists) and puts a `cline` wrapper in `$PREFIX/bin` — `cline` just works afterwards. The first Cline install downloads Ubuntu (a few hundred MB, a few minutes).
+
 `v4zcore voice` sends a spoken prompt to an agent: `opencode run`, `claude -p`, `kilo run`, `cline`. It needs the Termux:API package + app, and Neovim. `v4zcore voice text` just prints the transcribed prompt.
 
 ## Notes
 
 - Termux only: packages come from the Termux `pkg` repositories and global `npm`.
+- Every install auto-installs what it needs (Node.js for npm agents, proot-distro + Ubuntu for Cline) and verifies the tool actually runs (`--version` must exit 0) — a shim that exists but crashes is reinstalled, never reported as "already installed".
 - `env` values are written only to your own rc file and are never printed back.
 - The AI module needs Node.js: run `v4zcore install lang --nodejs` first.
 - Installing a database package does not start any server; for PostgreSQL use the `v4zcore pg` helper, other databases are run the usual Termux way.

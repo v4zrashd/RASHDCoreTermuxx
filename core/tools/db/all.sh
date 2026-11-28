@@ -51,18 +51,47 @@ _pkg_update_impl() {
   return 1
 }
 
+# _verify_tool_runs <binary> — the binary must exist AND actually run
+# (--version must exit 0). A shim that exists but crashes counts as
+# "not installed", so a broken install is never reported as success.
+_verify_tool_runs() {
+  local bin="$1"
+  command -v "$bin" &>/dev/null || return 1
+  if command -v timeout &>/dev/null; then
+    case "$bin" in
+      go) timeout 20 "$bin" version >/dev/null 2>&1 ;;
+      *)  timeout 20 "$bin" --version >/dev/null 2>&1 ;;
+    esac
+  else
+    case "$bin" in
+      go) "$bin" version >/dev/null 2>&1 ;;
+      *)  "$bin" --version >/dev/null 2>&1 ;;
+    esac
+  fi
+}
+
 # _pkg_install_tool <display name> <pkg package> <binary>
+# Verifies the tool actually runs after install; a broken previous
+# install is detected and reinstalled instead of being skipped.
 _pkg_install_tool() {
   local name="$1" pkg="$2" bin="$3"
-  if command -v "$bin" &>/dev/null && [ "$DRY_RUN" -eq 0 ]; then
-    log_info "$name is already installed, skipped"
-    return 0
-  fi
   if [ "$DRY_RUN" -eq 1 ]; then
     run pkg install -y "$pkg"
     return 0
   fi
-  loading "Installing $name" _pkg_install_impl "$pkg"
+  if _verify_tool_runs "$bin"; then
+    log_info "$name is already installed, skipped"
+    return 0
+  fi
+  if command -v "$bin" &>/dev/null; then
+    log_warn "$name is present but does not run — reinstalling"
+  fi
+  loading "Installing $name" _pkg_install_impl "$pkg" || return 1
+  if _verify_tool_runs "$bin"; then
+    return 0
+  fi
+  log_error "$name installed but does not run ($bin --version failed). Details: $LOG_FILE"
+  return 1
 }
 
 _pkg_uninstall_tool() {
