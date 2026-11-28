@@ -1,0 +1,80 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# V4Z Core — entry point.
+# Resolves its own location, loads the framework, checks for updates
+# once a day, then hands over to the CLI dispatcher.
+
+SOURCE="${BASH_SOURCE[0]}"
+
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+
+BIN_DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+CORE_PATH="$(cd "$BIN_DIR/.." && pwd)"
+export CORE_PATH
+
+source "$CORE_PATH/utils/bootstrap.sh"
+
+import "@/utils/env"
+import "@/utils/colors"
+
+# --dry-run may appear anywhere; strip it out before dispatch.
+ARGS=()
+DRY_RUN=0
+for a in "$@"; do
+  if [ "$a" = "--dry-run" ]; then
+    DRY_RUN=1
+  else
+    ARGS+=("$a")
+  fi
+done
+export DRY_RUN
+
+# ===== automatic update check (once every 24h, background) =====
+check_for_updates() {
+  local version_file="$CORE_CACHE/last_version_check"
+  local current_time
+  current_time="$(date +%s)"
+  local check_interval=86400
+  local last_check=0
+  [ -f "$version_file" ] && last_check="$(head -1 "$version_file" 2>/dev/null)"
+  if (( current_time - last_check < check_interval )); then
+    return 0
+  fi
+  mkdir -p "$CORE_CACHE"
+  echo "$current_time" > "$version_file"
+  (
+    local remote_version
+    remote_version="$(curl -fsSL "https://raw.githubusercontent.com/v4zrashd/RASHDCoreTermuxx/main/core/utils/env.sh" 2>/dev/null | grep 'CORE_VERSION=' | cut -d'"' -f2)"
+    if [ -n "$remote_version" ] && [ "$remote_version" != "$CORE_VERSION" ]; then
+      echo "$remote_version" > "$CORE_CACHE/new_version"
+    fi
+  ) &>/dev/null &
+}
+
+show_update_notification() {
+  local new_version_file="$CORE_CACHE/new_version"
+  [ -f "$new_version_file" ] || return 0
+  local new_version
+  new_version="$(cat "$new_version_file")"
+  echo
+  separator_section "Update Available"
+  echo
+  log_warn "New version available: ${D_GREEN}$new_version${D_NC} (current: ${D_CYAN}$CORE_VERSION${D_NC})"
+  echo
+  list_item "Update with: curl -fsSL https://raw.githubusercontent.com/v4zrashd/RASHDCoreTermuxx/main/install.sh | bash"
+  echo
+}
+
+if [[ "${ARGS[0]:-}" != "update" && "${ARGS[0]:-}" != "uninstall" && "${ARGS[0]:-}" != "reinstall" ]]; then
+  check_for_updates
+  import "@/utils/log"
+  show_update_notification
+fi
+
+# ===== hand over to the CLI =====
+import "@/cli/core"
+
+core_main "${ARGS[@]}"
