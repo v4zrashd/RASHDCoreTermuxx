@@ -2,7 +2,7 @@
 
 One CLI to install and manage a Termux development setup: languages, everyday tools, an editor, databases, AI coding assistants and the shell — module by module, with simple commands. Version 2 is a multi-file framework: one command file per command, one module file per module, one install script per tool — so a new tool is a new file, not a new edit in a giant script.
 
-Built by **V4Z RASHD** — Telegram: [@rashdteem](https://t.me/rashdteem)
+Built by **V4Z RASHD** — Telegram: [@ZeroTeam12](https://t.me/ZeroTeam12)
 
 ## Install (Termux)
 
@@ -131,10 +131,10 @@ To add a tool: create `core/tools/<module>/<tool>/install.sh` with `install_<too
 
 ---
 
-© V4Z RASHD — [@rashdteem](https://t.me/rashdteem)
+© V4Z RASHD — [@ZeroTeam12](https://t.me/ZeroTeam12)
 
 ## Credits
 
 Feature benchmark and inspiration: **W8SOJIB** (W8Core-Termux-Modedd, MIT License).
 
-V4Z Core itself is an original implementation, designed and written from scratch for **V4Z RASHD** ([@rashdteem](https://t.me/rashdteem)). Version 2 follows the same architecture (multi-file framework, per-tool install scripts, arrow-key selector, UI library, voice command, daily update check) with its own code; no code is shared between the two projects.
+V4Z Core itself is an original implementation, designed and written from scratch for **V4Z RASHD** ([@ZeroTeam12](https://t.me/ZeroTeam12)). Version 2 follows the same architecture (multi-file framework, per-tool install scripts, arrow-key selector, UI library, voice command, daily update check) with its own code; no code is shared between the two projects.
