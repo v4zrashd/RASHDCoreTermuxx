@@ -1,6 +1,6 @@
 # V4Z Core — Modular Termux Dev Environment
 
-One CLI to install and manage a Termux development setup: languages, everyday tools, an editor, databases, AI coding assistants and the shell — module by module, with simple commands. Version 2 is a multi-file framework: one command file per command, one module file per module, one install script per tool — so a new tool is a new file, not a new edit in a giant script.
+One CLI to install and manage a Termux development setup: languages, everyday tools, an editor, databases, AI coding assistants, automation, terminal styling and the shell — module by module, with simple commands. Version 2 is a multi-file framework: one command file per command, one module file per module, one install script per tool — so a new tool is a new file, not a new edit in a giant script.
 
 Built by **V4Z RASHD** — Telegram: [@ZeroTeam12](https://t.me/ZeroTeam12)
 
@@ -50,6 +50,8 @@ Re-running `install.sh` updates an existing install. Remove it with `bash uninst
 | `v4zcore init node [dir]` | Create a small Node starter project |
 | `v4zcore init react [dir]` | Create a React (Vite) starter: package.json, index.html, src/main.jsx |
 | `v4zcore init express [dir]` | Create an Express starter: package.json, index.js |
+| `v4zcore init next [dir]` | Create a Next.js starter: app/layout.js, app/page.js, next.config.js |
+| `v4zcore init nest [dir]` | Create a NestJS starter: src/main.ts, app.module, app.controller |
 | `v4zcore voice [agent]` | Speak into the mic, review in nvim, send to an AI agent |
 | `v4zcore version` | Print version |
 
@@ -68,8 +70,10 @@ v4zcore install ai --claude --dry-run
 | `editor` | neovim |
 | `db` | sqlite, postgresql, mariadb |
 | `ai` | opencode, cline, claude, codex, gemini, qwen, crush, kilocode (installed globally via npm; needs Node.js first) |
-| `shell` | zsh, plus a note on optional ZSH plugin packages |
+| `shell` | zsh, zsh-autosuggestions, zsh-syntax-highlighting (plugins installed, source lines printed) |
 | `npm` | typescript, prettier, nodemon, live-server, vercel (global npm packages) |
+| `auto` | n8n workflow automation (global npm package; run `n8n start`, open http://localhost:5678) |
+| `ui` | figlet, termux-styling (terminal look and banner tools) |
 
 ## AI agents
 
@@ -99,6 +103,8 @@ Cline has no Android build (`@cline/cli-android-arm64` does not exist on npm), s
 - `env` values are written only to your own rc file and are never printed back.
 - The AI module needs Node.js: run `v4zcore install lang --nodejs` first.
 - Installing a database package does not start any server; for PostgreSQL use the `v4zcore pg` helper, other databases are run the usual Termux way.
+- The help screen shows one rotating tip per day (banner tips).
+- `v4zcore open` also knows n8n, next, nest, react, express and figlet docs.
 - Brain notes are plain markdown files in `~/.v4zcore/brain/` — yours to edit, copy or delete any time.
 - V4Z Core checks for updates once a day in the background and shows an "Update Available" banner when a new version exists. Update by re-running the installer.
 
@@ -117,7 +123,7 @@ Cline has no Android build (`@cline/cli-android-arm64` does not exist on npm), s
     │   └── commands      one file per command (install, update, uninstall,
     │                     reinstall, list, show, open, env, brain, pg,
     │                     init, voice)
-    ├── modules           one file per module (ai, lang, dev, editor, db, shell, npm)
+    ├── modules           one file per module (ai, lang, dev, editor, db, shell, npm, auto, ui)
     ├── tools
     │   ├── ai            all.sh registry + one install.sh per agent (8)
     │   ├── lang/dev/editor/db/shell/npm

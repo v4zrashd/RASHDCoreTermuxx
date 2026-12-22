@@ -46,6 +46,12 @@ _open_url() {
     kilocode)  echo "https://kilocode.ai" ;;
     neovim)    echo "https://neovim.io/doc" ;;
     zsh)       echo "https://zsh.sourceforge.io/Doc" ;;
+    n8n)       echo "https://docs.n8n.io" ;;
+    next|nextjs) echo "https://nextjs.org/docs" ;;
+    nest|nestjs) echo "https://docs.nestjs.com" ;;
+    react)     echo "https://react.dev" ;;
+    express)   echo "https://expressjs.com" ;;
+    figlet)    echo "http://www.figlet.org" ;;
     *)         echo "" ;;
   esac
 }
@@ -69,5 +75,11 @@ open_help() {
   list_item "kilocode   - Kilo Code docs"
   list_item "neovim     - Neovim docs"
   list_item "zsh        - ZSH docs"
+  list_item "n8n        - n8n automation docs"
+  list_item "next       - Next.js docs"
+  list_item "nest       - NestJS docs"
+  list_item "react      - React docs"
+  list_item "express    - Express docs"
+  list_item "figlet     - Figlet banner tool"
   echo
 }

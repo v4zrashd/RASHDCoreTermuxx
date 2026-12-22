@@ -72,12 +72,16 @@ v4zcore_help() {
   printf "    ${D_GREEN}%-10s${D_NC} %s\n" "editor" "Neovim"
   printf "    ${D_GREEN}%-10s${D_NC} %s\n" "dev" "git, curl, wget, jq, fzf, bat, lsd, gh"
   printf "    ${D_GREEN}%-10s${D_NC} %s\n" "npm" "Node.js global packages (typescript, prettier, ...)"
-  printf "    ${D_GREEN}%-10s${D_NC} %s\n" "shell" "ZSH + plugin guidance"
+  printf "    ${D_GREEN}%-10s${D_NC} %s\n" "shell" "ZSH + plugins"
+  printf "    ${D_GREEN}%-10s${D_NC} %s\n" "auto" "Automation tools (n8n)"
+  printf "    ${D_GREEN}%-10s${D_NC} %s\n" "ui" "Terminal look (figlet, termux-styling)"
   echo
   separator_section "Help"
   echo
   list_item "Run ${D_CYAN}v4zcore <command>${D_NC} for command-specific help"
   list_item "Example: ${D_CYAN}v4zcore install${D_NC}, ${D_CYAN}v4zcore pg${D_NC}"
   list_item "Add ${D_CYAN}--dry-run${D_NC} anywhere to print commands without running them"
+  echo
+  banner_tip
   echo
 }

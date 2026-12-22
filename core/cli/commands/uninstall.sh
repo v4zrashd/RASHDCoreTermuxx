@@ -59,6 +59,8 @@ _uninstall_full_module() {
     ai)     import "@/modules/ai"; uninstall_ai ;;
     shell)  import "@/modules/shell"; uninstall_shell ;;
     npm)    import "@/modules/npm"; uninstall_npm ;;
+    auto)   import "@/modules/auto"; uninstall_auto ;;
+    ui)     import "@/modules/ui"; uninstall_ui ;;
     *)
       log_warn "Unknown uninstall target: $target"
       echo "Run 'v4zcore uninstall' to see available targets"
@@ -70,7 +72,7 @@ _uninstall_specific_tools() {
   local module="$1"
   shift
   case "$module" in
-    lang|dev|editor|db|ai|shell|npm) ;;
+    lang|dev|editor|db|ai|shell|npm|auto|ui) ;;
     *)
       log_warn "Unknown uninstall target: $module"
       return 1

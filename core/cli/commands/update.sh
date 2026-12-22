@@ -64,6 +64,8 @@ _update_full_module() {
     ai)     import "@/modules/ai"; update_ai ;;
     shell)  import "@/modules/shell"; update_shell ;;
     npm)    import "@/modules/npm"; update_npm ;;
+    auto)   import "@/modules/auto"; update_auto ;;
+    ui)     import "@/modules/ui"; update_ui ;;
     *)
       log_warn "Unknown update target: $target"
       echo "Run 'v4zcore update' to update everything"
@@ -75,7 +77,7 @@ _update_specific_tools() {
   local module="$1"
   shift
   case "$module" in
-    lang|dev|editor|db|ai|shell|npm) ;;
+    lang|dev|editor|db|ai|shell|npm|auto|ui) ;;
     *)
       log_warn "Unknown update target: $module"
       return 1

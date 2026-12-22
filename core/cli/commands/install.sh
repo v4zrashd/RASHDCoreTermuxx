@@ -23,7 +23,9 @@ install_main() {
     list_item "editor     - Code editor (Neovim)"
     list_item "dev        - Development tools (git, curl, wget, jq, fzf, bat, lsd, gh)"
     list_item "npm        - Node.js global packages (typescript, prettier, ...)"
-    list_item "shell      - ZSH + plugin guidance"
+    list_item "shell      - ZSH + plugins"
+    list_item "auto       - Automation tools (n8n)"
+    list_item "ui         - Terminal look (figlet, termux-styling)"
     echo
     log_info "Install specific tools with flags:"
     echo
@@ -70,6 +72,8 @@ _install_full_module() {
     ai)     import "@/modules/ai"; install_ai ;;
     shell)  import "@/modules/shell"; install_shell ;;
     npm)    import "@/modules/npm"; install_npm ;;
+    auto)   import "@/modules/auto"; install_auto ;;
+    ui)     import "@/modules/ui"; install_ui ;;
     *)
       log_warn "Unknown install target: $target"
       echo "Run 'v4zcore install' to see available targets"
@@ -81,7 +85,7 @@ _install_specific_tools() {
   local module="$1"
   shift
   case "$module" in
-    lang|dev|editor|db|ai|shell|npm) ;;
+    lang|dev|editor|db|ai|shell|npm|auto|ui) ;;
     *)
       log_warn "Unknown install target: $module"
       return 1

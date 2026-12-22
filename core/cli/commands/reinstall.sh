@@ -52,6 +52,8 @@ _reinstall_full_module() {
     ai)     import "@/modules/ai"; reinstall_ai ;;
     shell)  import "@/modules/shell"; reinstall_shell ;;
     npm)    import "@/modules/npm"; reinstall_npm ;;
+    auto)   import "@/modules/auto"; reinstall_auto ;;
+    ui)     import "@/modules/ui"; reinstall_ui ;;
     *)
       log_warn "Unknown reinstall target: $target"
       echo "Run 'v4zcore reinstall' to see available targets"
@@ -63,7 +65,7 @@ _reinstall_specific_tools() {
   local module="$1"
   shift
   case "$module" in
-    lang|dev|editor|db|ai|shell|npm) ;;
+    lang|dev|editor|db|ai|shell|npm|auto|ui) ;;
     *)
       log_warn "Unknown reinstall target: $module"
       return 1

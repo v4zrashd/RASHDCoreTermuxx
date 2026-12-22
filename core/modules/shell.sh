@@ -19,11 +19,11 @@ _install_shell_tools_wrapper() {
 
 _shell_plugins_note() {
   echo
-  log_info "Optional ZSH plugins (install with pkg):"
-  list_item "zsh-autosuggestions:  pkg install zsh-autosuggestions"
-  list_item "zsh-syntax-highlighting:  pkg install zsh-syntax-highlighting"
+  log_info "Plugins installed. Enable them by adding to ~/.zshrc:"
+  list_item "source \$PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  list_item "source \$PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
   echo
-  log_info "Then add them to your ~/.zshrc, or switch shells with:  chsh -s zsh"
+  log_info "Switch shells with:  chsh -s zsh"
 }
 
 uninstall_shell() {

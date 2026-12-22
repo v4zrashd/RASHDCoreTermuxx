@@ -7,9 +7,13 @@ LOG_FILE="$CORE_CACHE/install_shell.log"
 
 SHELL_TOOLS=(
   "zsh"
+  "zsh-autosuggestions"
+  "zsh-syntax-highlighting"
 )
 
 source "$(dirname "$BASH_SOURCE")/zsh/install.sh"
+source "$(dirname "$BASH_SOURCE")/zsh-autosuggestions/install.sh"
+source "$(dirname "$BASH_SOURCE")/zsh-syntax-highlighting/install.sh"
 
 # -------------------------
 # Shared pkg helpers
@@ -116,12 +120,66 @@ _pkg_update_tool() {
   loading "Updating $name" _pkg_update_impl "$pkg"
 }
 
+
+# ZSH plugins have no binary of their own; they live under
+# $PREFIX/share/<plugin>/. Presence of that directory is the check.
+_plugin_dir() {
+  echo "${PREFIX:-/data/data/com.termux/files/usr}/share/$1"
+}
+
+_pkg_install_plugin() {
+  local name="$1" pkg="$2"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    run pkg install -y "$pkg"
+    return 0
+  fi
+  if [ -d "$(_plugin_dir "$pkg")" ]; then
+    log_info "$name is already installed, skipped"
+    return 0
+  fi
+  loading "Installing $name" _pkg_install_impl "$pkg" || return 1
+  if [ -d "$(_plugin_dir "$pkg")" ]; then
+    log_info "Enable it in ~/.zshrc:  source \$PREFIX/share/$pkg/$pkg.zsh"
+    return 0
+  fi
+  log_error "$name installed but plugin directory not found. Details: $LOG_FILE"
+  return 1
+}
+
+_pkg_uninstall_plugin() {
+  local name="$1" pkg="$2"
+  if [ ! -d "$(_plugin_dir "$pkg")" ] && [ "$DRY_RUN" -eq 0 ]; then
+    log_warn "$name is not installed"
+    return 1
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then
+    run pkg uninstall -y "$pkg"
+    return 0
+  fi
+  loading "Uninstalling $name" _pkg_uninstall_impl "$pkg"
+}
+
+_pkg_update_plugin() {
+  local name="$1" pkg="$2"
+  if [ ! -d "$(_plugin_dir "$pkg")" ]; then
+    [ "$DRY_RUN" -eq 0 ] && log_info "$name is not installed, skipped"
+    return 0
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then
+    run pkg install -y "$pkg"
+    return 0
+  fi
+  loading "Updating $name" _pkg_update_impl "$pkg"
+}
+
 # -------------------------
 # Dispatch (one tool)
 # -------------------------
 _install_shell_tool() {
   case "$1" in
     zsh) install_zsh ;;
+    zsh-autosuggestions) install_zsh_autosuggestions ;;
+    zsh-syntax-highlighting) install_zsh_syntax_highlighting ;;
     *) log_warn "Unknown shell tool: --$1"; return 2 ;;
   esac
 }
@@ -129,6 +187,8 @@ _install_shell_tool() {
 _uninstall_shell_tool() {
   case "$1" in
     zsh) uninstall_zsh ;;
+    zsh-autosuggestions) uninstall_zsh_autosuggestions ;;
+    zsh-syntax-highlighting) uninstall_zsh_syntax_highlighting ;;
     *) log_warn "Unknown shell tool: --$1"; return 2 ;;
   esac
 }
@@ -136,6 +196,8 @@ _uninstall_shell_tool() {
 _update_shell_tool() {
   case "$1" in
     zsh) update_zsh ;;
+    zsh-autosuggestions) update_zsh_autosuggestions ;;
+    zsh-syntax-highlighting) update_zsh_syntax_highlighting ;;
     *) log_warn "Unknown shell tool: --$1"; return 2 ;;
   esac
 }
@@ -143,6 +205,8 @@ _update_shell_tool() {
 _reinstall_shell_tool() {
   case "$1" in
     zsh) reinstall_zsh ;;
+    zsh-autosuggestions) reinstall_zsh_autosuggestions ;;
+    zsh-syntax-highlighting) reinstall_zsh_syntax_highlighting ;;
     *) log_warn "Unknown shell tool: --$1"; return 2 ;;
   esac
 }
@@ -174,13 +238,15 @@ reinstall_all_shell_tools() { _run_all_shell_tools reinstall; }
 tool_pkg_shell() {
   case "$1" in
     zsh) echo "zsh" ;;
+    zsh-autosuggestions) echo "zsh-autosuggestions" ;;
+    zsh-syntax-highlighting) echo "zsh-syntax-highlighting" ;;
     *) echo "" ;;
   esac
 }
 
 tool_bin_shell() {
   case "$1" in
-    zsh) echo "zsh" ;;
+    zsh|zsh-autosuggestions|zsh-syntax-highlighting) echo "zsh" ;;
     *) echo "" ;;
   esac
 }

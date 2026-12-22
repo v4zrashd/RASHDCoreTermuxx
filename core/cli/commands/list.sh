@@ -18,17 +18,19 @@ list_main() {
     _list_module_row "editor" "Neovim"
     _list_module_row "db"     "SQLite, PostgreSQL, MariaDB"
     _list_module_row "ai"     "OpenCode, Cline, Claude Code, Codex, Gemini, Qwen, Crush, Kilo"
-    _list_module_row "shell"  "ZSH + plugin guidance"
+    _list_module_row "shell"  "ZSH + plugins"
     _list_module_row "npm"    "Node.js global packages"
+    _list_module_row "auto"   "Automation tools (n8n)"
+    _list_module_row "ui"     "Terminal look (figlet, termux-styling)"
     echo
     log_info "Run: v4zcore list <module>  to see the tools inside a module"
     return 0
   fi
   case "$module" in
-    lang|dev|editor|db|ai|shell|npm) _list_module "$module" ;;
+    lang|dev|editor|db|ai|shell|npm|auto|ui) _list_module "$module" ;;
     *)
       log_error "Unknown module: $module"
-      log_info "Modules: lang, dev, editor, db, ai, shell, npm"
+      log_info "Modules: lang, dev, editor, db, ai, shell, npm, auto, ui"
       return 1
       ;;
   esac
@@ -64,8 +66,10 @@ _module_desc() {
     editor) echo "Code editor: Neovim" ;;
     db)     echo "Databases: SQLite, PostgreSQL, MariaDB" ;;
     ai)     echo "AI coding assistants (via npm): OpenCode, Cline, Claude Code, Codex, Gemini CLI, Qwen Code, Crush, Kilo Code" ;;
-    shell)  echo "Z shell with plugin guidance" ;;
+    shell)  echo "Z shell with plugins (autosuggestions, syntax-highlighting)" ;;
     npm)    echo "Node.js global packages: typescript, prettier, nodemon, live-server, vercel" ;;
+    auto)   echo "Automation tools (via npm): n8n" ;;
+    ui)     echo "Terminal look: figlet, termux-styling" ;;
     *)      echo "" ;;
   esac
 }

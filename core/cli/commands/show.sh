@@ -10,11 +10,11 @@ show_main() {
   local module="${1:-}"
   if [ -z "$module" ]; then
     log_error "Usage: v4zcore show <module>"
-    log_info "Modules: lang, dev, editor, db, ai, shell, npm"
+    log_info "Modules: lang, dev, editor, db, ai, shell, npm, auto, ui"
     return 1
   fi
   case "$module" in
-    lang|dev|editor|db|ai|shell|npm) ;;
+    lang|dev|editor|db|ai|shell|npm|auto|ui) ;;
     *)
       log_error "Unknown module: $module"
       return 1
@@ -32,7 +32,7 @@ show_main() {
   local t method pkg
   for t in "${tools[@]}"; do
     pkg="$("$pkg_fn" "$t")"
-    if [ "$module" = "ai" ] || [ "$module" = "npm" ]; then
+    if [ "$module" = "ai" ] || [ "$module" = "npm" ] || [ "$module" = "auto" ]; then
       method="npm"
     else
       method="pkg"
@@ -51,8 +51,10 @@ _show_desc() {
     editor) echo "Code editor: Neovim" ;;
     db)     echo "Databases: SQLite, PostgreSQL, MariaDB" ;;
     ai)     echo "AI coding assistants (via npm): OpenCode, Cline, Claude Code, Codex, Gemini CLI, Qwen Code, Crush, Kilo Code" ;;
-    shell)  echo "Z shell with plugin guidance" ;;
+    shell)  echo "Z shell with plugins (autosuggestions, syntax-highlighting)" ;;
     npm)    echo "Node.js global packages: typescript, prettier, nodemon, live-server, vercel" ;;
+    auto)   echo "Automation tools (via npm): n8n" ;;
+    ui)     echo "Terminal look: figlet, termux-styling" ;;
     *)      echo "" ;;
   esac
 }
